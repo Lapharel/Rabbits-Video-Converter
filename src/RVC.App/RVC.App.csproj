@@ -37,6 +37,8 @@
     <!-- avoid type name clashes between WPF and WinForms (Application, MessageBox, …) -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <!-- WPF projects do not import System.IO implicitly (clash with System.Windows.Shapes.Path) -->
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>
