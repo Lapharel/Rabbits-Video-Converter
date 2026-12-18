@@ -1,9 +1,9 @@
 ﻿; Rabbit's Video Converter – Inno Setup 6.3+ script
 ; Per-user installation (no admin rights / UAC), context menu in HKCU, clean uninstall.
-; Built by build.ps1:  ISCC /DAppVersion=0.1.0 /DPublishDir=..\artifacts\publish RVC.iss
+; Built by build.ps1:  ISCC /DAppVersion=1.0.0 /DPublishDir=..\artifacts\publish RVC.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "1.0.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"
@@ -41,9 +41,19 @@ ChangesAssociations=yes
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+de.ContextMenuTask=Explorer-Kontextmenü „Rabbit’s Video Converter“ für Videodateien
+en.ContextMenuTask=Explorer context menu “Rabbit’s Video Converter” for video files
+de.DesktopTask=Desktop-Verknüpfung
+en.DesktopTask=Desktop shortcut
+de.IntegrationGroup=Integration:
+en.IntegrationGroup=Integration:
+de.LaunchApp=Rabbit’s Video Converter starten
+en.LaunchApp=Launch Rabbit’s Video Converter
+
 [Tasks]
-Name: "contextmenu"; Description: "Explorer-Kontextmenü „Rabbit’s Video Converter“ für Videodateien"; GroupDescription: "Integration:"
-Name: "desktopicon"; Description: "Desktop-Verknüpfung"; GroupDescription: "Integration:"; Flags: unchecked
+Name: "contextmenu"; Description: "{cm:ContextMenuTask}"; GroupDescription: "{cm:IntegrationGroup}"
+Name: "desktopicon"; Description: "{cm:DesktopTask}"; GroupDescription: "{cm:IntegrationGroup}"; Flags: unchecked
 
 [Files]
 Source: "{#PublishDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -57,7 +67,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Parameters: "--register --silent"; Tasks: contextmenu; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Description: "{#AppName} starten"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{app}\{#AppExe}"; Parameters: "--unregister --silent"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterContextMenu"

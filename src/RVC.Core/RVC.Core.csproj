@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>RVC.Core</RootNamespace>
     <AssemblyName>RVC.Core</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <Product>Rabbit's Video Converter</Product>
     <Company>Rabbit</Company>
     <InvariantGlobalization>false</InvariantGlobalization>

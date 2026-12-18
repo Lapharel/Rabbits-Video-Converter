@@ -1,4 +1,4 @@
-# Rabbit’s Video Converter (RVC) v0.1.0
+# Rabbit’s Video Converter (RVC) v1.0.0
 
 🇩🇪 [Deutsche Anleitung](README.de.md)
 
@@ -37,11 +37,11 @@ The script
 1. publishes `RVC.exe` (Release, win-x64, self-contained, single file),
 2. downloads the latest FFmpeg release build (BtbN, GPL, win64) from GitHub and **verifies its SHA-256 checksum**,
 3. runs the tests including the regression test (about 2–3 min; skip with `-SkipTests`),
-4. creates `artifacts\RVC-0.1.0-portable.zip` and `artifacts\RVC-0.1.0-Setup.exe`.
+4. creates `artifacts\RVC-1.0.0-portable.zip` and `artifacts\RVC-1.0.0-Setup.exe`.
 
 Use your own FFmpeg build: `build.ps1 -FfmpegZip C:\path\ffmpeg-…-win64-gpl.zip`
 
-**GitHub Actions:** `.github/workflows/build.yml` builds the installer and the portable ZIP on `windows-latest` for every push to `main` (artifact “RVC-release”). Pushing a tag such as `v0.1.0` also publishes a GitHub release.
+**GitHub Actions:** `.github/workflows/build.yml` builds the installer and the portable ZIP on `windows-latest` for every push to `main` (artifact “RVC-release”). Pushing a tag such as `v1.0.0` also publishes a GitHub release.
 
 **Development:** open `RVC.sln` in Visual Studio 2022 (“.NET desktop development” workload) and set `RVC.App` as the startup project. For debug runs, place FFmpeg in `src\RVC.App\bin\Debug\net8.0-windows\win-x64\ffmpeg\`, set `RVC_FFMPEG_DIR`, or have FFmpeg on your PATH.
 
@@ -52,7 +52,7 @@ Use your own FFmpeg build: `build.ps1 -FfmpegZip C:\path\ffmpeg-…-win64-gpl.zi
 - Uninstalling removes the program, the registry entries (via `RVC.exe --unregister` **and** directly in the uninstaller) and settings/logs (`%APPDATA%\RVC`, `%LOCALAPPDATA%\RVC`).
 - Portable: unzip, then run `RVC.exe --register` (or use “Register context menu” in the main window).
 
-**Windows 11:** classic registry menus appear under “Show more options” (Shift + F10). An entry in the new compact menu requires a signed MSIX package with a COM shell extension – intentionally not part of v0.1.0 (no certificate, no DLL loaded into Explorer).
+**Windows 11:** classic registry menus appear under “Show more options” (Shift + F10). An entry in the new compact menu requires a signed MSIX package with a COM shell extension – intentionally not part of v1.0.0 (no certificate, no DLL loaded into Explorer).
 
 ## Command line
 

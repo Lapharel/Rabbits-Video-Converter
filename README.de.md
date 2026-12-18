@@ -1,4 +1,4 @@
-# Rabbit’s Video Converter (RVC) v0.1.0
+# Rabbit’s Video Converter (RVC) v1.0.0
 
 🇬🇧 [English README](README.md)
 
@@ -37,11 +37,11 @@ Das Skript
 1. veröffentlicht `RVC.exe` (Release, win-x64, self-contained, single-file),
 2. lädt das aktuelle FFmpeg-Release-Build (BtbN, GPL, win64) von GitHub und **prüft die SHA256-Prüfsumme**,
 3. führt die Tests aus (inkl. Regressionstest, ca. 2–3 min; überspringen mit `-SkipTests`),
-4. erzeugt `artifacts\RVC-0.1.0-portable.zip` und `artifacts\RVC-0.1.0-Setup.exe`.
+4. erzeugt `artifacts\RVC-1.0.0-portable.zip` und `artifacts\RVC-1.0.0-Setup.exe`.
 
 Eigenes FFmpeg verwenden: `build.ps1 -FfmpegZip C:\pfad\ffmpeg-…-win64-gpl.zip`
 
-**Alternativ in der Cloud:** Projekt in ein GitHub-Repository pushen – `.github/workflows/build.yml` baut Installer und ZIP automatisch auf `windows-latest` (Artefakt „RVC-release“, bei Tag `v0.1.0` auch als GitHub-Release).
+**Alternativ in der Cloud:** Projekt in ein GitHub-Repository pushen – `.github/workflows/build.yml` baut Installer und ZIP automatisch auf `windows-latest` (Artefakt „RVC-release“, bei Tag `v1.0.0` auch als GitHub-Release).
 
 **Entwicklung:** `RVC.sln` in Visual Studio 2022 (Workload „.NET-Desktopentwicklung“) öffnen, `RVC.App` als Startprojekt. Für Debug-Läufe FFmpeg in `src\RVC.App\bin\Debug\net8.0-windows\win-x64\ffmpeg\` legen oder `RVC_FFMPEG_DIR` setzen bzw. FFmpeg im PATH haben.
 
@@ -52,7 +52,7 @@ Eigenes FFmpeg verwenden: `build.ps1 -FfmpegZip C:\pfad\ffmpeg-…-win64-gpl.zip
 - Deinstallation entfernt Programm, Registry-Einträge (über `RVC.exe --unregister` **und** zusätzlich direkt im Uninstaller) sowie Einstellungen/Logs (`%APPDATA%\RVC`, `%LOCALAPPDATA%\RVC`).
 - Portable Variante: ZIP entpacken, `RVC.exe --register` (bzw. Button „Kontextmenü registrieren“ im Hauptfenster).
 
-**Windows 11:** Klassische Registry-Menüs erscheinen unter „Weitere Optionen anzeigen“ (Umschalt + F10). Ein Eintrag direkt im neuen, verkürzten Menü erfordert ein signiertes MSIX-Paket mit COM-Shell-Erweiterung – bewusst nicht Teil von v0.1.0 (kein Zertifikat, keine Hintergrund-DLL im Explorer).
+**Windows 11:** Klassische Registry-Menüs erscheinen unter „Weitere Optionen anzeigen“ (Umschalt + F10). Ein Eintrag direkt im neuen, verkürzten Menü erfordert ein signiertes MSIX-Paket mit COM-Shell-Erweiterung – bewusst nicht Teil von v1.0.0 (kein Zertifikat, keine Hintergrund-DLL im Explorer).
 
 ## Kommandozeile
 

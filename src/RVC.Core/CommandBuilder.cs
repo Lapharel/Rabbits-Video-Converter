@@ -205,7 +205,7 @@ public static class CommandBuilder
         // ---------------- muxing
         a.AddRange(new[] { "-max_muxing_queue_size", "4096", "-avoid_negative_ts", "make_zero" });
         if (plan.Container is ContainerChoice.Mp4 or ContainerChoice.Mov) a.AddRange(new[] { "-movflags", "+faststart" });
-        a.AddRange(new[] { "-metadata", "encoder_tool=Rabbit's Video Converter 0.1.0" });
+        a.AddRange(new[] { "-metadata", "encoder_tool=Rabbit's Video Converter 1.0.0" });
         a.AddRange(new[] { "-f", plan.MuxerName, outputPath });
         return a;
     }

@@ -28,7 +28,7 @@
             </Border>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                 <TextBlock Text="Rabbit’s Video Converter" FontSize="18" FontWeight="SemiBold"/>
-                <TextBlock Text="{l:T De='RVC v0.1.0 · VFR-Reparatur und Konvertierung für Premiere Pro', En='RVC v0.1.0 · VFR repair and conversion for Premiere Pro'}" Style="{StaticResource Muted}"/>
+                <TextBlock Text="{l:T De='RVC v1.0.0 · VFR-Reparatur und Konvertierung für Premiere Pro', En='RVC v1.0.0 · VFR repair and conversion for Premiere Pro'}" Style="{StaticResource Muted}"/>
             </StackPanel>
         </DockPanel>
 

@@ -8,7 +8,7 @@ public static class AppPaths
     public static string RoamingDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RVC");
     public static string LocalDataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RVC");
     public static string LogDir => Path.Combine(LocalDataDir, "logs");
-    public const string Version = "0.1.0";
+    public const string Version = "1.0.0";
 }
 
 public static class OutputNaming

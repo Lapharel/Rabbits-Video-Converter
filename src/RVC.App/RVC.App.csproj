@@ -13,8 +13,8 @@
     <AssemblyName>RVC</AssemblyName>
     <ApplicationIcon>Assets\rvc.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
-    <FileVersion>0.1.0.0</FileVersion>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
     <Product>Rabbit's Video Converter</Product>
     <AssemblyTitle>Rabbit's Video Converter</AssemblyTitle>
     <Company>Rabbit</Company>
