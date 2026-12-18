@@ -1,0 +1,43 @@
+<Window x:Class="RVC.App.ConvertToWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:RVC.App"
+        Title="RVC – Convert to…" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Icon="Assets/rvc.ico"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True">
+    <StackPanel Margin="18">
+        <DockPanel>
+            <Border Style="{StaticResource LogoTile}" Width="32" Height="32" CornerRadius="9">
+                <Path Data="{StaticResource BunnyGeometry}" Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="6"/>
+            </Border>
+            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Convert to…" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock x:Name="FilesText" Text="{l:T De='Keine Dateien', En='No files'}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            </StackPanel>
+        </DockPanel>
+
+        <TextBlock Text="FORMAT" Style="{StaticResource SectionLabel}"/>
+        <ListBox x:Name="PresetList" ItemContainerStyle="{StaticResource SelectListItem}" MaxHeight="360"
+                 MouseDoubleClick="OnStart">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Text="{l:T De='ZIEL', En='DESTINATION'}" Style="{StaticResource SectionLabel}"/>
+        <RadioButton x:Name="SameRadio" Content="{l:T De='Im Ordner der Originaldatei', En='Next to the source file'}" GroupName="Target" IsChecked="True"/>
+        <RadioButton x:Name="LastRadio" GroupName="Target"/>
+        <RadioButton x:Name="ChooseRadio" Content="{l:T De='Anderen Ordner wählen…', En='Choose another folder…'}" GroupName="Target"/>
+
+        <DockPanel Margin="0,18,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Right" Content="{l:T De='Konvertieren', En='Convert'}" Style="{StaticResource AccentButton}" Click="OnStart" IsDefault="True" Padding="20,8"/>
+            <Button DockPanel.Dock="Right" Content="{l:T De='Abbrechen', En='Cancel'}" Click="OnCancel" IsCancel="True" Margin="0,0,8,0"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

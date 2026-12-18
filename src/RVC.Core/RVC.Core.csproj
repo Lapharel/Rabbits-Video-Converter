@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>RVC.Core</RootNamespace>
+    <AssemblyName>RVC.Core</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>Rabbit's Video Converter</Product>
+    <Company>Rabbit</Company>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>

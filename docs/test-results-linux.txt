@@ -1,0 +1,68 @@
+FFmpeg: ffmpeg (Linux build environment, CPU only)
+
+[1] Timing-Statistik (Unit)
+  PASS  CFR mit 1-ms-Rundung ist kein VFR (irregular 0.0 %, 60.00 fps)
+  PASS  VFR mit Drops erkannt (29.84 fps, irregular 67 %)
+  PASS  Doppelte PTS erkannt 
+
+[2] Kommandozeile & Dateinamen
+  PASS  --quick premiere30 
+  PASS  --analyze mit Mehrfachauswahl 
+  PASS  Drag & Drop auf exe → Hauptfenster 
+  PASS  NTSC-Raten exakt 
+  PASS  Suffix + kein Überschreiben 
+  PASS  Ausgabe ≠ Original bei leerem Suffix 
+
+[3] Encoder-Erkennung
+  CPU (keine GPU-Encoder) | ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  PASS  libx264 + prores_ks vorhanden 
+  PASS  Ohne GPU → CPU 
+  PASS  Auto bevorzugt AMD AMF 
+
+[4] Regressionstest VFR-Gameplay-Aufnahme
+  Analyse in 8.9 s: 3440×1440 · H.264 · VFR (nom. 60 / Ø 29.42) · MP4
+    [Critical] Variable Framerate (VFR): nominal 60 fps, tatsächlich Ø 29.42 fps, 75 % unregelmäßige Frame-Abstände. Premiere Pro kann Asynchronität, Ruckler oder Speicherfehler verursachen → Premiere-Ready-Konvertierung empfohlen.
+    [Warning] 12 Lücken im Video (längste 0.217 s) – z. B. eingefrorene Frames bei Aufnahme-Rucklern.
+  PASS  Auflösung 3440×1440 
+  PASS  Codec H.264 
+  PASS  Nominal 60 fps (60/1)
+  PASS  Gemessen Ø ≈29,5 fps (29.42)
+  PASS  Als VFR erkannt (irregular 75 %)
+  PASS  Dauer 66 s (65.97)
+  PASS  Premiere-Warnung erzeugt 
+  PASS  Decodier-Check ohne Fehler 
+  PASS  Analysebericht 
+  Ziel: 3440×1440 · H.264 · 60 fps CFR · MP4 · 1× AAC
+    0 % · 0.71x · 0 fps · ETA 01:33
+    26 % · 1.16x · 69 fps · ETA 00:42
+    51 % · 1.24x · 74 fps · ETA 00:25
+    77 % · 1.25x · 75 fps · ETA 00:12
+     ✓ Videostream vorhanden (H.264)
+     ✓ Auflösung 3440×1440
+     ✓ Framerate 60 fps (Ziel 60)
+     ✓ Konstante Framerate (CFR), gleichmäßige Zeitstempel
+     ✓ Dauer 1:05.98 (Original 1:05.96)
+     ✓ 1 Audiospur(en) erhalten
+  Konvertierung in 54 s → regression_vfr_PremiereReady_CFR60.mp4
+  PASS  Premiere Ready 60: Konvertierung + Verifikation 
+  PASS  Ausgabe 60 fps CFR (60.000 fps, irregular 0.00 %)
+  PASS  Originalauflösung erhalten 
+  PASS  Originaldauer erhalten (65.99 s)
+  PASS  Audiospur erhalten (AAC) 
+  PASS  Original unverändert 
+  PASS  Keine Temp-Dateien übrig 
+
+[5] Weitere Presets & Robustheit
+  PASS  MKV-VFR erkannt (641×361 · H.264 · VFR (nom. 60 / Ø 37.94) · MKV)
+  PASS  Opus-Warnung 
+  PASS  Premiere 30 + ungerade Auflösung aufgefüllt 642x362 ✓ Videostream vorhanden (H.264) ✓ Auflösung 642×362 ✓ Framerate 30 fps (Ziel 30) ✓ Konstante Framerate (CFR), gleichmäßige Zeitstempel ✓ Dauer 0:06.02 (Original 0:06.00) ✓ 1 Audiospur(en) erhalten
+  PASS  Original FPS → nominal 60 CFR  ✓ Videostream vorhanden (H.264) ✓ Auflösung 642×362 ✓ Framerate 60 fps (Ziel 60) ✓ Konstante Framerate (CFR), gleichmäßige Zeitstempel ✓ Dauer 0:06.02 (Original 0:06.00) ✓ 1 Audiospur(en) erhalten
+  PASS  ProRes 422 LT (MOV, PCM) 
+  PASS  ProRes 422 HQ HQ
+  PASS  H.265 Small File 
+  PASS  H.264 High Quality 
+  PASS  Custom (240p, 25 fps, ohne Audio) 
+  PASS  GPU-Fehler → CPU-Fallback 
+  PASS  Abbrechen räumt auf 
+
+Ergebnis: 39 bestanden, 0 fehlgeschlagen

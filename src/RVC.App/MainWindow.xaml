@@ -1,0 +1,207 @@
+<Window x:Class="RVC.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:RVC.App"
+        Title="Rabbit’s Video Converter" Width="1120" Height="720" MinWidth="900" MinHeight="580"
+        WindowStartupLocation="CenterScreen" Icon="Assets/rvc.ico"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" UseLayoutRounding="True">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ======================================================= header -->
+        <DockPanel Margin="0,0,0,16">
+            <Border Style="{StaticResource LogoTile}" DockPanel.Dock="Left">
+                <Path Data="{StaticResource BunnyGeometry}" Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="7"/>
+            </Border>
+            <Border DockPanel.Dock="Right" Background="{StaticResource Surface1Brush}" CornerRadius="14" Padding="12,6" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="EncoderDot" Width="7" Height="7" Fill="{StaticResource MutedBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="EncoderText" Text="{l:T De='Encoder werden erkannt…', En='Detecting encoders…'}" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Rabbit’s Video Converter" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="{l:T De='RVC v0.1.0 · VFR-Reparatur und Konvertierung für Premiere Pro', En='RVC v0.1.0 · VFR repair and conversion for Premiere Pro'}" Style="{StaticResource Muted}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ======================================================= content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="320"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- queue -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="DropZone" Height="92" Cursor="Hand" MouseLeftButtonUp="OnBrowseFiles" Background="Transparent">
+                    <Rectangle x:Name="DropRect" RadiusX="12" RadiusY="12" Stroke="{StaticResource Surface3Brush}" StrokeThickness="1.5"
+                               StrokeDashArray="5 4" Fill="{StaticResource Surface1Brush}"/>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{l:T De='Videos hierher ziehen', En='Drop videos here'}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{l:T De='oder klicken · MP4, MOV, MKV, AVI, WEBM, M4V und weitere', En='or click · MP4, MOV, MKV, AVI, WEBM, M4V and more'}" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <DockPanel Grid.Row="1" Margin="2,14,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{l:T De='Fertige entfernen', En='Remove finished'}" Style="{StaticResource GhostButton}" Click="OnClearFinished"/>
+                        <Button Content="{l:T De='Alle entfernen', En='Remove all'}" Style="{StaticResource GhostButton}" Click="OnClearAll"/>
+                    </StackPanel>
+                    <TextBlock x:Name="QueueHeader" Text="{l:T De='WARTESCHLANGE', En='QUEUE'}" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <Grid Grid.Row="2">
+                    <TextBlock x:Name="EmptyHint" Text="{l:T De='Noch keine Dateien. Tipp: Rechtsklick auf ein Video im Explorer → Rabbit’s Video Converter.', En='No files yet. Tip: right-click a video in Explorer → Rabbit’s Video Converter.'}"
+                               Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30,0,0"/>
+                    <ListBox x:Name="QueueList" ItemContainerStyle="{StaticResource PlainListItem}" ScrollViewer.CanContentScroll="False">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Surface1Brush}" CornerRadius="10" Padding="14,12" Margin="0,0,4,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="12" Margin="12,0,0,0"/>
+                                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                            </DockPanel>
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{l:T De='ORIGINAL', En='SOURCE'}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                                                    <TextBlock Text="{Binding SourceSummary}" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="→" Foreground="{StaticResource AccentBrush}" FontSize="16" Margin="12,6,12,0"/>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{l:T De='AUSGABE', En='OUTPUT'}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                                                    <TextBlock Text="{Binding TargetSummary}" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock Text="{Binding WarningText}" Foreground="{StaticResource WarningBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,0,0"
+                                                       Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVis}}"/>
+                                            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Height="5" Margin="0,10,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Top">
+                                            <Button Content="{l:T De='Analyse', En='Analyze'}" Style="{StaticResource GhostButton}" Tag="{Binding}" Click="OnAnalyzeItem"/>
+                                            <Button Content="{l:T De='Ordner', En='Folder'}" Style="{StaticResource GhostButton}" Tag="{Binding}" Click="OnRevealItem"
+                                                    Visibility="{Binding HasOutput, Converter={StaticResource BoolToVis}}"/>
+                                            <Button Content="{l:T De='Entfernen', En='Remove'}" Style="{StaticResource GhostButton}" Tag="{Binding}" Click="OnRemoveItem"
+                                                    IsEnabled="{Binding CanRemove}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Grid>
+
+            <!-- settings -->
+            <Border Grid.Column="2" Background="{StaticResource Surface1Brush}" CornerRadius="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,4,16,16">
+                    <StackPanel>
+                        <TextBlock Text="PRESET" Style="{StaticResource SectionLabel}"/>
+                        <ComboBox x:Name="PresetBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                        <TextBlock x:Name="PresetDescription" Style="{StaticResource Muted}" Margin="2,6,0,0"/>
+
+                        <StackPanel x:Name="CustomPanel" Visibility="Collapsed">
+                            <TextBlock Text="{l:T De='Videocodec', En='Video codec'}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="CodecBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <TextBlock Text="Container" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="ContainerBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <TextBlock Text="{l:T De='Framerate', En='Frame rate'}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="FpsBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <TextBlock Text="{l:T De='Auflösung', En='Resolution'}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="HeightBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <DockPanel Margin="0,8,0,4">
+                                <TextBlock x:Name="QualityValue" DockPanel.Dock="Right" Foreground="{StaticResource AccentBrush}" FontSize="12"/>
+                                <TextBlock Text="{l:T De='Qualität (CRF/QP – niedriger = besser)', En='Quality (CRF/QP – lower = better)'}" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                            </DockPanel>
+                            <Slider x:Name="QualitySlider" Minimum="10" Maximum="35" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnQualityChanged"/>
+                            <TextBlock Text="Audio" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="AudioBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <TextBlock Text="{l:T De='Audio-Bitrate (AAC)', En='Audio bitrate (AAC)'}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="AudioRateBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <TextBlock Text="{l:T De='Dateinamensuffix', En='File name suffix'}" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="SuffixBox" LostFocus="OnSuffixChanged"/>
+                        </StackPanel>
+
+                        <TextBlock Text="ENCODER" Style="{StaticResource SectionLabel}"/>
+                        <ComboBox x:Name="EncoderBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                        <CheckBox x:Name="FallbackCheck" Content="{l:T De='Bei GPU-Fehler auf CPU ausweichen', En='Fall back to CPU if the GPU encoder fails'}" Margin="0,10,0,2" Click="OnOptionClicked"/>
+                        <CheckBox x:Name="PriorityCheck" Content="{l:T De='Niedrige Priorität (PC bleibt flüssig)', En='Low priority (keeps the PC responsive)'}" Click="OnOptionClicked"/>
+
+                        <TextBlock Text="{l:T De='AUSGABE', En='OUTPUT'}" Style="{StaticResource SectionLabel}"/>
+                        <RadioButton x:Name="SameFolderRadio" Content="{l:T De='Im Ordner der Originaldatei', En='Next to the source file'}" GroupName="Out" Click="OnOptionClicked"/>
+                        <RadioButton x:Name="CustomFolderRadio" Content="{l:T De='In eigenen Zielordner', En='In a custom folder'}" GroupName="Out" Click="OnOptionClicked"/>
+                        <DockPanel Margin="24,4,0,4">
+                            <Button DockPanel.Dock="Right" Content="…" Padding="10,5" Margin="6,0,0,0" Click="OnChooseFolder"/>
+                            <TextBox x:Name="FolderBox" IsReadOnly="True" FontSize="12"/>
+                        </DockPanel>
+                        <CheckBox x:Name="OpenFolderCheck" Content="{l:T De='Ausgabeordner nach Abschluss öffnen', En='Open output folder when done'}" Click="OnOptionClicked"/>
+                        <CheckBox x:Name="NotifyCheck" Content="{l:T De='Windows-Benachrichtigung', En='Windows notification'}" Click="OnOptionClicked"/>
+                        <TextBlock Text="{l:T De='Originale werden nie überschrieben; Namenskonflikte erhalten „(2)“.', En='Originals are never overwritten; name conflicts get “(2)”.'}" Style="{StaticResource Muted}" Margin="2,6,0,0"/>
+
+                        <TextBlock Text="SYSTEM" Style="{StaticResource SectionLabel}"/>
+                        <Button x:Name="RegisterButton" Content="{l:T De='Kontextmenü registrieren', En='Register context menu'}" Click="OnToggleRegistration" HorizontalAlignment="Stretch"/>
+                        <Button Content="{l:T De='Encoder neu erkennen', En='Re-detect encoders'}" Click="OnRedetect" Margin="0,8,0,0"/>
+                        <Button Content="{l:T De='Log-Ordner öffnen', En='Open log folder'}" Click="OnOpenLogs" Margin="0,8,0,0"/>
+                        <TextBlock Text="{l:T De='Sprache', En='Language'}" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
+                        <ComboBox x:Name="LanguageBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnLanguageChanged"/>
+                        <TextBlock x:Name="LanguageHint" Text="{l:T De='Wird beim nächsten Start übernommen.', En='Applied on next start.'}" Style="{StaticResource Muted}" Margin="2,6,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ======================================================= bottom bar -->
+        <Border Grid.Row="2" Background="{StaticResource Surface1Brush}" CornerRadius="12" Padding="16,12" Margin="0,16,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <DockPanel>
+                        <TextBlock x:Name="SpeedText" DockPanel.Dock="Right" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                        <TextBlock x:Name="TotalText" Text="{l:T De='Bereit', En='Ready'}" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <ProgressBar x:Name="TotalBar" Height="8" Margin="0,8,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <Button x:Name="LogButton" Content="Log" Click="OnToggleLog" Margin="0,0,8,0"/>
+                    <Button x:Name="CancelButton" Content="{l:T De='Abbrechen', En='Cancel'}" Click="OnCancel" IsEnabled="False" Margin="0,0,8,0"/>
+                    <Button x:Name="StartButton" Content="{l:T De='Konvertieren', En='Convert'}" Style="{StaticResource AccentButton}" Click="OnStart" Padding="22,8"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ======================================================= log -->
+        <Border x:Name="LogPanel" Grid.Row="3" Visibility="Collapsed" Margin="0,12,0,0" Height="170"
+                Background="{StaticResource Surface1Brush}" CornerRadius="12" Padding="4">
+            <TextBox x:Name="LogBox" IsReadOnly="True" FontFamily="{StaticResource MonoFont}" FontSize="11" BorderThickness="0"
+                     Background="Transparent" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        </Border>
+    </Grid>
+</Window>

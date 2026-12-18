@@ -1,0 +1,62 @@
+<Window x:Class="RVC.App.AnalyzeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:RVC.App"
+        Title="{l:T De='RVC – Videoanalyse', En='RVC – Video analysis'}" Width="900" Height="680" MinWidth="700" MinHeight="460"
+        WindowStartupLocation="CenterScreen" Icon="Assets/rvc.ico"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True"
+        AllowDrop="True" Drop="OnDrop">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,14">
+            <Border Style="{StaticResource LogoTile}">
+                <Path Data="{StaticResource BunnyGeometry}" Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="7"/>
+            </Border>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{l:T De='Videoanalyse', En='Video analysis'}" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="{l:T De='FFprobe · VFR-Messung über echte Frame-Zeitstempel · Kompatibilitätsprüfung', En='FFprobe · VFR measured from real frame timestamps · compatibility check'}" Style="{StaticResource Muted}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource Surface1Brush}" CornerRadius="12" Padding="8">
+                <ListBox x:Name="FileList" ItemContainerStyle="{StaticResource SelectListItem}" SelectionChanged="OnSelect">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <Border Grid.Column="2" Background="{StaticResource Surface1Brush}" CornerRadius="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,6,18,18">
+                    <StackPanel x:Name="ReportPanel">
+                        <TextBlock Text="{l:T De='Datei auswählen oder hierher ziehen.', En='Select a file or drop it here.'}" Style="{StaticResource Muted}" Margin="0,14,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0" LastChildFill="False">
+            <Button x:Name="DecodeButton" Content="{l:T De='Vollständige Decodierprüfung', En='Full decode check'}" Click="OnDecodeCheck" DockPanel.Dock="Left" IsEnabled="False"/>
+            <Button x:Name="CopyButton" Content="{l:T De='Bericht kopieren', En='Copy report'}" Click="OnCopy" DockPanel.Dock="Left" Margin="8,0,0,0" IsEnabled="False"/>
+            <TextBlock x:Name="DecodeStatus" DockPanel.Dock="Left" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            <Button Content="Premiere Ready 60" Style="{StaticResource AccentButton}" Click="OnConvert60" DockPanel.Dock="Right" x:Name="Convert60Button" IsEnabled="False"/>
+            <Button Content="Premiere Ready 30" Click="OnConvert30" DockPanel.Dock="Right" Margin="0,0,8,0" x:Name="Convert30Button" IsEnabled="False"/>
+        </DockPanel>
+    </Grid>
+</Window>
