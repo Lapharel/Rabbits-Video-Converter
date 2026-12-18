@@ -40,7 +40,9 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish fehlgeschlagen" }
 Step "FFmpeg (BtbN, GPL, win64) bereitstellen"
 if (-not $FfmpegZip) {
     $base = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest"
-    $sums = (Invoke-WebRequest "$base/checksums.sha256" -UseBasicParsing).Content -split "`n"
+    $sumsFile = Join-Path $Cache "checksums.sha256"
+    Invoke-WebRequest "$base/checksums.sha256" -OutFile $sumsFile -UseBasicParsing
+    $sums = Get-Content $sumsFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }
     # newest stable release branch, static (non-shared) GPL build
     $entry = $sums | Where-Object { $_ -match '\s(ffmpeg-n(\d+)\.(\d+)-latest-win64-gpl-\d+\.\d+\.zip)$' } |
         Sort-Object { [int]([regex]::Match($_, 'ffmpeg-n(\d+)').Groups[1].Value) }, { [int]([regex]::Match($_, 'ffmpeg-n\d+\.(\d+)').Groups[1].Value) } |
