@@ -12,6 +12,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <DockPanel Margin="0,0,0,14">
@@ -54,9 +55,22 @@
         <DockPanel Grid.Row="2" Margin="0,14,0,0" LastChildFill="False">
             <Button x:Name="DecodeButton" Content="{l:T De='Vollständige Decodierprüfung', En='Full decode check'}" Click="OnDecodeCheck" DockPanel.Dock="Left" IsEnabled="False"/>
             <Button x:Name="CopyButton" Content="{l:T De='Bericht kopieren', En='Copy report'}" Click="OnCopy" DockPanel.Dock="Left" Margin="8,0,0,0" IsEnabled="False"/>
+            <Button x:Name="HitchButton" Content="{l:T De='Ruckler-Analyse', En='Hitch analysis'}" Click="OnHitchAnalysis" DockPanel.Dock="Left" Margin="8,0,0,0" IsEnabled="False"/>
             <TextBlock x:Name="DecodeStatus" DockPanel.Dock="Left" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
             <Button Content="Premiere Ready 60" Style="{StaticResource AccentButton}" Click="OnConvert60" DockPanel.Dock="Right" x:Name="Convert60Button" IsEnabled="False"/>
             <Button Content="Premiere Ready 30" Click="OnConvert30" DockPanel.Dock="Right" Margin="0,0,8,0" x:Name="Convert30Button" IsEnabled="False"/>
+            <Button Content="{l:T De='Glätten (Frame Gen. 60)', En='Smooth (frame gen. 60)'}" Click="OnSmooth" DockPanel.Dock="Right" Margin="0,0,8,0" x:Name="SmoothButton" IsEnabled="False"/>
+        </DockPanel>
+
+        <!-- ======================================================= footer -->
+        <DockPanel Grid.Row="3" Margin="2,10,2,0">
+            <TextBlock DockPanel.Dock="Right" FontSize="11.5">
+                <Hyperlink NavigateUri="https://www.paypal.com/paypalme/raphaelbusse" RequestNavigate="OnDonate"
+                           Foreground="{StaticResource AccentBrush}" TextDecorations="{x:Null}" ToolTip="PayPal">
+                    <Run Text="{l:T De='♥ Projekt unterstützen', En='♥ Support this project'}"/>
+                </Hyperlink>
+            </TextBlock>
+            <TextBlock x:Name="FooterText" Foreground="{StaticResource MutedBrush}" FontSize="11.5"/>
         </DockPanel>
     </Grid>
 </Window>

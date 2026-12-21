@@ -11,6 +11,8 @@ public sealed class ConversionProgress
     public double Speed { get; init; }
     public TimeSpan? Eta { get; init; }
     public EncoderFamily Encoder { get; init; }
+    /// <summary>Optional phase text (e.g. hitch analysis before frame generation).</summary>
+    public string? Phase { get; init; }
 }
 
 public sealed class ConversionResult
@@ -23,6 +25,7 @@ public sealed class ConversionResult
     public bool UsedFallback { get; set; }
     public OutputPlan? Plan { get; set; }
     public VerificationResult? Verification { get; set; }
+    public HitchReport? SourceHitches { get; set; }
     public TimeSpan Elapsed { get; set; }
 }
 
@@ -56,6 +59,29 @@ public static class Converter
         if (first != EncoderFamily.Cpu && settings.AllowCpuFallback) attempts.Add(EncoderFamily.Cpu);
 
         double duration = info.Duration > 0 ? info.Duration : info.Video?.Duration ?? 0;
+
+        if (settings.FrameGeneration && settings.TargetFps > -1)
+        {
+            log(L.T("Ruckler-Analyse…", "Hitch analysis…"));
+            try
+            {
+                var p0 = progress;
+                double target = settings.TargetFps > 0 ? settings.TargetFps : Presets.ResolveOriginalFps(info);
+                result.SourceHitches = await HitchAnalyzer.AnalyzeAsync(info, target,
+                    new Progress<double>(f => p0?.Report(new ConversionProgress { Fraction = 0, Phase = L.T($"Ruckler-Analyse {f:P0}", $"Hitch analysis {f:P0}") })), ct).ConfigureAwait(false);
+                log("  " + result.SourceHitches.Summary);
+            }
+            catch (OperationCanceledException)
+            {
+                result.Cancelled = true;
+                result.Elapsed = sw.Elapsed;
+                return result;
+            }
+            catch (Exception ex)
+            {
+                log(L.T("Ruckler-Analyse nicht möglich: ", "Hitch analysis not possible: ") + ex.Message);
+            }
+        }
 
         for (int attempt = 0; attempt < attempts.Count; attempt++)
         {
@@ -126,7 +152,7 @@ public static class Converter
             VerificationResult verification;
             try
             {
-                verification = await Verifier.VerifyAsync(info, plan, temp, ct).ConfigureAwait(false);
+                verification = await Verifier.VerifyAsync(info, plan, temp, ct, result.SourceHitches).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

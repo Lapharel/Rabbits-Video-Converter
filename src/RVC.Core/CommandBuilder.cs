@@ -16,6 +16,7 @@ public sealed class OutputPlan
     public ContainerChoice Container { get; set; }
     public AudioChoice Audio { get; set; }
     public int AudioTracks { get; set; }
+    public bool FrameGeneration { get; set; }
 
     public string Extension => Container switch
     {
@@ -42,7 +43,8 @@ public sealed class OutputPlan
         $"{Width}×{Height} · {Presets.CodecDisplay(Codec)} · " +
         (Fps > 0 ? $"{Fmt.Fps(Fps)} fps CFR" : L.T("Original-Timing", "original timing")) +
         $" · {Extension.TrimStart('.').ToUpperInvariant()}" +
-        (AudioTracks > 0 && Audio != AudioChoice.None ? $" · {AudioTracks}× {AudioText}" : L.T(" · ohne Audio", " · no audio"));
+        (AudioTracks > 0 && Audio != AudioChoice.None ? $" · {AudioTracks}× {AudioText}" : L.T(" · ohne Audio", " · no audio")) +
+        (FrameGeneration ? " · Frame Generation" : "");
 
     private string AudioText => Audio switch { AudioChoice.Aac => "AAC", AudioChoice.Pcm => "PCM", AudioChoice.Copy => L.T("Audio (Kopie)", "audio (copy)"), _ => "" };
 }
@@ -97,6 +99,7 @@ public static class CommandBuilder
         else if (s.TargetFps == 0) plan.Fps = Presets.ResolveOriginalFps(info);
         else plan.Fps = 0;
         plan.FpsExpr = plan.Fps > 0 ? Presets.FpsExpr(plan.Fps) : "";
+        plan.FrameGeneration = s.FrameGeneration && plan.Fps > 0;
         return plan;
     }
 
@@ -133,7 +136,14 @@ public static class CommandBuilder
         if (plan.Scale) filters.Add($"scale={plan.Width}:{plan.Height}:flags=lanczos");
         if (plan.PadToEven) filters.Add("pad=ceil(iw/2)*2:ceil(ih/2)*2");
         // fps filter = duplicates/drops whole frames onto an even time grid → CFR, no interpolation/blending
-        if (plan.Fps > 0) filters.Add($"fps={plan.FpsExpr}:round=near");
+        if (plan.FrameGeneration)
+        {
+            // 1) drop frames without new content (recorder duplicates), 2) motion-compensated interpolation onto the
+            // target grid: real frames on the grid are copied unchanged, only gaps are synthesized; scene cuts are not blended.
+            filters.Add(HitchAnalyzer.DecimateFilter);
+            filters.Add($"minterpolate=fps={plan.FpsExpr}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:me=epzs:vsbmc=1:scd=fdiff:scd_threshold=10");
+        }
+        else if (plan.Fps > 0) filters.Add($"fps={plan.FpsExpr}:round=near");
         filters.Add(plan.Codec switch
         {
             VideoCodecChoice.ProRes422LT or VideoCodecChoice.ProRes422HQ => "format=yuv422p10le",
@@ -205,7 +215,7 @@ public static class CommandBuilder
         // ---------------- muxing
         a.AddRange(new[] { "-max_muxing_queue_size", "4096", "-avoid_negative_ts", "make_zero" });
         if (plan.Container is ContainerChoice.Mp4 or ContainerChoice.Mov) a.AddRange(new[] { "-movflags", "+faststart" });
-        a.AddRange(new[] { "-metadata", "encoder_tool=Rabbit's Video Converter 1.0.0" });
+        a.AddRange(new[] { "-metadata", "encoder_tool=Rabbit's Video Converter " + AppPaths.Version });
         a.AddRange(new[] { "-f", plan.MuxerName, outputPath });
         return a;
     }

@@ -20,7 +20,7 @@ FFmpeg: ffmpeg (Linux build environment, CPU only)
   PASS  Auto bevorzugt AMD AMF 
 
 [4] Regressionstest VFR-Gameplay-Aufnahme
-  Analyse in 8.9 s: 3440×1440 · H.264 · VFR (nom. 60 / Ø 29.42) · MP4
+  Analyse in 1.5 s: 3440×1440 · H.264 · VFR (nom. 60 / Ø 29.42) · MP4
     [Critical] Variable Framerate (VFR): nominal 60 fps, tatsächlich Ø 29.42 fps, 75 % unregelmäßige Frame-Abstände. Premiere Pro kann Asynchronität, Ruckler oder Speicherfehler verursachen → Premiere-Ready-Konvertierung empfohlen.
     [Warning] 12 Lücken im Video (längste 0.217 s) – z. B. eingefrorene Frames bei Aufnahme-Rucklern.
   PASS  Auflösung 3440×1440 
@@ -33,17 +33,17 @@ FFmpeg: ffmpeg (Linux build environment, CPU only)
   PASS  Decodier-Check ohne Fehler 
   PASS  Analysebericht 
   Ziel: 3440×1440 · H.264 · 60 fps CFR · MP4 · 1× AAC
-    0 % · 0.71x · 0 fps · ETA 01:33
-    26 % · 1.16x · 69 fps · ETA 00:42
-    51 % · 1.24x · 74 fps · ETA 00:25
-    77 % · 1.25x · 75 fps · ETA 00:12
+    0 % · 0.76x · 0 fps · ETA 01:27
+    26 % · 1.53x · 92 fps · ETA 00:31
+    52 % · 1.56x · 94 fps · ETA 00:20
+    77 % · 1.58x · 94 fps · ETA 00:09
      ✓ Videostream vorhanden (H.264)
      ✓ Auflösung 3440×1440
      ✓ Framerate 60 fps (Ziel 60)
      ✓ Konstante Framerate (CFR), gleichmäßige Zeitstempel
      ✓ Dauer 1:05.98 (Original 1:05.96)
      ✓ 1 Audiospur(en) erhalten
-  Konvertierung in 54 s → regression_vfr_PremiereReady_CFR60.mp4
+  Konvertierung in 42 s → regression_vfr_PremiereReady_CFR60.mp4
   PASS  Premiere Ready 60: Konvertierung + Verifikation 
   PASS  Ausgabe 60 fps CFR (60.000 fps, irregular 0.00 %)
   PASS  Originalauflösung erhalten 
@@ -65,4 +65,25 @@ FFmpeg: ffmpeg (Linux build environment, CPU only)
   PASS  GPU-Fehler → CPU-Fallback 
   PASS  Abbrechen räumt auf 
 
-Ergebnis: 39 bestanden, 0 fehlgeschlagen
+[6] Ruckler-Analyse & Frame Generation
+  PASS  Lücke von 4 Intervallen = 3 fehlende Frames 
+  PASS  Datei ist formal CFR 60 960×400 · H.264 · 60 fps CFR · MP4
+    Ø 38.71 echte fps von 60 · 100 Ruckler · 170 fehlende Frames · Laufruhe 65 % · 1% low 10 fps · decodiert 480
+  PASS  Echte fps ≈ 37 trotz 60-fps-Container (38.7)
+  PASS  Ruckler und Duplikate gefunden (100 / 170)
+     Ø 38.71 echte fps von 60 · 100 Ruckler · 170 fehlende Frames · Laufruhe 65 %
+     ✓ Videostream vorhanden (H.264)
+     ✓ Auflösung 960×400
+     ✓ Framerate 60 fps (Ziel 60)
+     ✓ Konstante Framerate (CFR), gleichmäßige Zeitstempel
+     ✓ Dauer 0:08.02 (Original 0:08.00)
+     ✓ 1 Audiospur(en) erhalten
+     ✓ Laufruhe 100 %, 0 verbleibende Standbilder/Schnitte (vorher 100 Ruckler / Laufruhe 65 %)
+    Frame Generation in 8 s
+  PASS  Smooth 60: Konvertierung + Verifikation 
+  PASS  Ausgabe flüssig (neue Inhalte in jedem Frame) (Ø 60 echte fps von 60 · 0 Ruckler · 0 fehlende Frames · Laufruhe 100 %)
+  PASS  Quell-Analyse im Ergebnis 
+  PASS  Dauer und Audio erhalten 
+  PASS  Ruckler in VFR-Datei (Zeitstempel-Lücken) (Ø 37.94 echte fps von 60 · 78 Ruckler · 132 fehlende Frames · Laufruhe 63 %)
+
+Ergebnis: 48 bestanden, 0 fehlgeschlagen

@@ -1,4 +1,4 @@
-# Rabbit’s Video Converter (RVC) v1.0.0
+# Rabbit’s Video Converter (RVC) v1.1.0
 
 🇩🇪 [Deutsche Anleitung](README.de.md)
 
@@ -17,6 +17,7 @@ A lightweight Windows video converter with Explorer integration – built to tur
 | Analysis | FFprobe (container, codecs, resolution, SAR/DAR, bitrates, duration) **plus a measurement of every frame timestamp**: real average frame rate, median/min/max/σ of frame intervals, share of irregular intervals → VFR/CFR. Detects non-monotonic DTS, duplicate/missing PTS, gaps and decoding errors (quick check of 5–10 s, full check on demand). Warnings for Premiere Pro issues (VFR, MKV/WEBM, Opus, AV1/VP9, 10-bit/4:2:2 H.264, audio/video length mismatch, …). |
 | Presets | Premiere Ready 30 / 60 / Original FPS (H.264, MP4, CFR), ProRes 422 LT, ProRes 422 HQ, H.264 High Quality, H.265 Small File, Custom |
 | Premiere Ready | `fps` filter (frames are only duplicated/dropped → **no interpolation**), `-fps_mode cfr`, freshly generated timestamps, original resolution and aspect ratio, original duration, all audio tracks (AAC 320 kbit/s, 48 kHz, `aresample async`), 1-second GOP for smooth scrubbing, `+faststart` |
+| Smooth – Frame Generation | Finds hitches (recorder duplicates in a “constant” 60 fps file as well as timestamp gaps) and reports real fps, 1 % low, smoothness, number/severity of hitches and a timeline. Smoothing removes duplicate frames and fills the gaps with motion-compensated frames (`mpdecimate` + `minterpolate` MCI/AOBMC, bidirectional). Real frames are copied unchanged, scene cuts are not blended; output is 60 fps CFR with the original duration and audio. The result is verified (smoothness before → after). |
 | Encoders | Automatic detection **with a functional test**: AMD AMF → NVIDIA NVENC → Intel Quick Sync → CPU (libx264/libx265). If a GPU encoder fails, the job is retried on the CPU automatically. |
 | Output | Source folder or custom folder, last used folder is remembered, file name suffix (`_PremiereReady_CFR60`, `_ProResHQ`, …), **never overwrites** (writes to `*.rvc-part`, renames when done; conflicts get “(2)”), optionally opens the output folder |
 | Quality assurance | Every output is verified with FFprobe: codec, resolution, frame rate (nominal + measured), CFR, duration (± max(0.5 s, 1 %)), number of audio tracks |
@@ -37,11 +38,11 @@ The script
 1. publishes `RVC.exe` (Release, win-x64, self-contained, single file),
 2. downloads the latest FFmpeg release build (BtbN, GPL, win64) from GitHub and **verifies its SHA-256 checksum**,
 3. runs the tests including the regression test (about 2–3 min; skip with `-SkipTests`),
-4. creates `artifacts\RVC-1.0.0-portable.zip` and `artifacts\RVC-1.0.0-Setup.exe`.
+4. creates `artifacts\RVC-1.1.0-portable.zip` and `artifacts\RVC-1.1.0-Setup.exe`.
 
 Use your own FFmpeg build: `build.ps1 -FfmpegZip C:\path\ffmpeg-…-win64-gpl.zip`
 
-**GitHub Actions:** `.github/workflows/build.yml` builds the installer and the portable ZIP on `windows-latest` for every push to `main` (artifact “RVC-release”). Pushing a tag such as `v1.0.0` also publishes a GitHub release.
+**GitHub Actions:** `.github/workflows/build.yml` builds the installer and the portable ZIP on `windows-latest` for every push to `main` (artifact “RVC-release”). Pushing a tag such as `v1.1.0` also publishes a GitHub release.
 
 **Development:** open `RVC.sln` in Visual Studio 2022 (“.NET desktop development” workload) and set `RVC.App` as the startup project. For debug runs, place FFmpeg in `src\RVC.App\bin\Debug\net8.0-windows\win-x64\ffmpeg\`, set `RVC_FFMPEG_DIR`, or have FFmpeg on your PATH.
 
@@ -52,13 +53,13 @@ Use your own FFmpeg build: `build.ps1 -FfmpegZip C:\path\ffmpeg-…-win64-gpl.zi
 - Uninstalling removes the program, the registry entries (via `RVC.exe --unregister` **and** directly in the uninstaller) and settings/logs (`%APPDATA%\RVC`, `%LOCALAPPDATA%\RVC`).
 - Portable: unzip, then run `RVC.exe --register` (or use “Register context menu” in the main window).
 
-**Windows 11:** classic registry menus appear under “Show more options” (Shift + F10). An entry in the new compact menu requires a signed MSIX package with a COM shell extension – intentionally not part of v1.0.0 (no certificate, no DLL loaded into Explorer).
+**Windows 11:** classic registry menus appear under “Show more options” (Shift + F10). An entry in the new compact menu requires a signed MSIX package with a COM shell extension – intentionally not part of v1.1.0 (no certificate, no DLL loaded into Explorer).
 
 ## Command line
 
 ```
 RVC.exe [files…]                           main window (also drag & drop onto the exe)
-RVC.exe --quick premiere60|premiere30 <f>  quick conversion next to the source
+RVC.exe --quick premiere60|premiere30|smooth60 <f>  quick conversion next to the source
 RVC.exe --convert-to <f>                   choose format and destination
 RVC.exe --custom <f>                       main window with the Custom preset
 RVC.exe --analyze <f>                      analysis window
@@ -91,6 +92,16 @@ installer/RVC.iss Inno Setup script
 build.ps1/.cmd    release build
 ```
 
+## Frame generation – notes
+
+Motion-compensated interpolation runs on the CPU and is single-threaded in FFmpeg: at 3440×1440 expect roughly 5–10 output frames per second. Very fast motion or particle effects can show slight warping in generated frames – real frames are never altered.
+
 ## License
 
 RVC is released under the MIT license (see `LICENSE`). FFmpeg is shipped as a separate program and only invoked as a child process; it is licensed under the GPL v3 (BtbN GPL build including x264/x265) – see `THIRD-PARTY-NOTICES.md`.
+
+© 2026 Rabbit DoesStuff – Raphael Busse
+
+## Support
+
+If RVC saves you time, you can support its development: [PayPal ♥](https://www.paypal.com/paypalme/raphaelbusse)

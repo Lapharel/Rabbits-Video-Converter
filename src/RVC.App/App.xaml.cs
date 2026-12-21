@@ -143,6 +143,14 @@ public partial class App : Application
         catch (Exception ex) { Logger.Warn("Explorer: " + ex.Message); }
     }
 
+    public const string DonateUrl = "https://www.paypal.com/paypalme/raphaelbusse";
+
+    internal static void OpenUrl(string url)
+    {
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) { Logger.Warn("URL: " + ex.Message); }
+    }
+
     internal static void OpenLogFolder()
     {
         Directory.CreateDirectory(AppPaths.LogDir);

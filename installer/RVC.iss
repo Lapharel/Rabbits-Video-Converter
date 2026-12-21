@@ -1,9 +1,9 @@
 ﻿; Rabbit's Video Converter – Inno Setup 6.3+ script
 ; Per-user installation (no admin rights / UAC), context menu in HKCU, clean uninstall.
-; Built by build.ps1:  ISCC /DAppVersion=1.0.0 /DPublishDir=..\artifacts\publish RVC.iss
+; Built by build.ps1:  ISCC /DAppVersion=1.1.0 /DPublishDir=..\artifacts\publish RVC.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"
@@ -17,7 +17,10 @@ AppId={{6B1E3B0C-7A51-4E58-9C9B-52A0D3F0B0A1}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Rabbit
+AppPublisher=Rabbit DoesStuff – Raphael Busse
+AppCopyright=© 2026 Rabbit DoesStuff – Raphael Busse
+AppPublisherURL=https://github.com/Lapharel/Rabbits-Video-Converter
+AppSupportURL=https://www.paypal.com/paypalme/raphaelbusse
 DefaultDirName={localappdata}\Programs\RVC
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes

@@ -13,6 +13,7 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- ======================================================= header -->
@@ -28,7 +29,7 @@
             </Border>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                 <TextBlock Text="Rabbit’s Video Converter" FontSize="18" FontWeight="SemiBold"/>
-                <TextBlock Text="{l:T De='RVC v1.0.0 · VFR-Reparatur und Konvertierung für Premiere Pro', En='RVC v1.0.0 · VFR repair and conversion for Premiere Pro'}" Style="{StaticResource Muted}"/>
+                <TextBlock Text="{l:T De='RVC v1.1.0 · VFR-Reparatur und Konvertierung für Premiere Pro', En='RVC v1.1.0 · VFR repair and conversion for Premiere Pro'}" Style="{StaticResource Muted}"/>
             </StackPanel>
         </DockPanel>
 
@@ -143,6 +144,8 @@
                             <ComboBox x:Name="AudioBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
                             <TextBlock Text="{l:T De='Audio-Bitrate (AAC)', En='Audio bitrate (AAC)'}" Style="{StaticResource FieldLabel}"/>
                             <ComboBox x:Name="AudioRateBox" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OnSettingChanged"/>
+                            <CheckBox x:Name="FrameGenCheck" Margin="0,12,0,2" Click="OnOptionClicked"
+                                      Content="{l:T De='Frame Generation – Ruckler glätten', En='Frame generation – smooth out hitches'}"/>
                             <TextBlock Text="{l:T De='Dateinamensuffix', En='File name suffix'}" Style="{StaticResource FieldLabel}"/>
                             <TextBox x:Name="SuffixBox" LostFocus="OnSuffixChanged"/>
                         </StackPanel>
@@ -203,5 +206,16 @@
             <TextBox x:Name="LogBox" IsReadOnly="True" FontFamily="{StaticResource MonoFont}" FontSize="11" BorderThickness="0"
                      Background="Transparent" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
         </Border>
+
+        <!-- ======================================================= footer -->
+        <DockPanel Grid.Row="4" Margin="2,10,2,0">
+            <TextBlock DockPanel.Dock="Right" FontSize="11.5">
+                <Hyperlink NavigateUri="https://www.paypal.com/paypalme/raphaelbusse" RequestNavigate="OnDonate"
+                           Foreground="{StaticResource AccentBrush}" TextDecorations="{x:Null}" ToolTip="PayPal">
+                    <Run Text="{l:T De='♥ Projekt unterstützen', En='♥ Support this project'}"/>
+                </Hyperlink>
+            </TextBlock>
+            <TextBlock x:Name="FooterText" Foreground="{StaticResource MutedBrush}" FontSize="11.5"/>
+        </DockPanel>
     </Grid>
 </Window>

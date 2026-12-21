@@ -21,6 +21,7 @@ public static class ShellIntegration
     {
         new Entry("a_quick60", "Convert here – Premiere Ready (60 FPS)", "--quick premiere60", $"\"{exe}\",0"),
         new Entry("b_quick30", "Convert here – Premiere Ready (30 FPS)", "--quick premiere30", $"\"{exe}\",0"),
+        new Entry("bb_smooth60", "Smooth – Frame Generation (60 FPS)", "--quick smooth60", $"\"{exe}\",0"),
         new Entry("c_convertto", "Convert to…", "--convert-to", "shell32.dll,-16801", SeparatorBefore),
         new Entry("d_custom", "Custom Settings", "--custom", "shell32.dll,-16826"),
         new Entry("e_analyze", "Analyze Video", "--analyze", "imageres.dll,-5323"),

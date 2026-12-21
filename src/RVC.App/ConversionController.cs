@@ -41,6 +41,7 @@ public sealed class QueueItem : ObservableObject
     public string FileName => System.IO.Path.GetFileName(Path);
     public VideoInfo? Info { get; set; }
     public ConversionResult? Result { get; set; }
+    public HitchReport? Hitches { get; set; }
 
     public ItemState State
     {
@@ -326,6 +327,8 @@ public sealed class ConversionController : ObservableObject
         var progress = new Progress<ConversionProgress>(p =>
         {
             item.Progress = p.Fraction;
+            if (p.Phase != null) { item.StatusText = p.Phase; return; }
+            if (item.StatusText.StartsWith(L.T("Ruckler", "Hitch"))) item.StatusText = L.T($"Konvertiere mit {Presets.EncoderDisplay(fam)}…", $"Converting with {Presets.EncoderDisplay(fam)}…");
             if (p.Encoder != fam)
             {
                 fam = p.Encoder;
@@ -346,6 +349,7 @@ public sealed class ConversionController : ObservableObject
         }
 
         item.Result = res;
+        if (res.SourceHitches != null) item.Hitches = res.SourceHitches;
         if (res.Cancelled)
         {
             item.State = ItemState.Cancelled;

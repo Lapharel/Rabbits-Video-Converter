@@ -187,6 +187,42 @@ using (var cts = new CancellationTokenSource())
     Check(rr.Cancelled && !File.Exists(target) && !File.Exists(target + Converter.TempSuffix), "Abbrechen räumt auf");
 }
 
+// ------------------------------------------------------------------ 6. Hitch analysis & frame generation
+Console.WriteLine("\n[6] Ruckler-Analyse & Frame Generation");
+{
+    var unit = HitchAnalyzer.Compute(new List<double> { 0, 1 / 60.0, 2 / 60.0, 6 / 60.0, 7 / 60.0 }, 60, 0.2);
+    Check(unit.Hitches.Count == 1 && unit.Hitches[0].MissingFrames == 3 && unit.Hitches[0].Severity == HitchSeverity.Medium, "Lücke von 4 Intervallen = 3 fehlende Frames");
+
+    // "constant" 60 fps recording whose content only changes ~37 times per second (recorder duplicates frames)
+    var dupFile = Path.Combine(work, "hitchy_cfr60.mp4");
+    await Gen(dupFile, "-f", "lavfi", "-i", "testsrc2=s=960x400:r=60:d=8", "-f", "lavfi", "-i", "sine=r=48000:d=8",
+        "-vf", "select='eq(n\\,0)+lt(random(0)\\,0.62)',fps=60", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-shortest");
+    var dinfo = await VideoAnalyzer.AnalyzeAsync(dupFile);
+    Check(!dinfo.IsVfr, "Datei ist formal CFR 60", dinfo.ShortSummary);
+    var hr = await HitchAnalyzer.AnalyzeAsync(dinfo);
+    Console.WriteLine("    " + hr.Summary + $" · 1% low {hr.OnePercentLowFps:0} fps · decodiert {hr.DecodedFrames}");
+    Check(hr.RealFps is > 33 and < 41, "Echte fps ≈ 37 trotz 60-fps-Container", $"({hr.RealFps:0.0})");
+    Check(hr.Hitches.Count > 50 && hr.DuplicateFrames > 100, "Ruckler und Duplikate gefunden", $"({hr.Hitches.Count} / {hr.DuplicateFrames})");
+
+    var sm = Presets.Create(PresetId.SmoothFrameGen60);
+    sm.Encoder = EncoderPreference.Cpu; sm.CpuPreset = "ultrafast";
+    var smPlan = CommandBuilder.Plan(dinfo, sm, EncoderFamily.Cpu);
+    var smOut = OutputNaming.BuildOutputPath(dupFile, outDir, sm.Suffix, smPlan.Extension);
+    var sw2 = Stopwatch.StartNew();
+    var rs = await Converter.ConvertAsync(dinfo, sm, smOut, caps, log: l => { if (l.StartsWith("  ")) Console.WriteLine("   " + l); });
+    Console.WriteLine($"    Frame Generation in {sw2.Elapsed.TotalSeconds:0} s");
+    var oh = rs.Verification?.OutputHitches;
+    Check(rs.Success && rs.Verification!.Passed, "Smooth 60: Konvertierung + Verifikation");
+    Check(oh != null && oh.Smoothness > 0.97 && oh.RealFps > 58, "Ausgabe flüssig (neue Inhalte in jedem Frame)", oh != null ? $"({oh.Summary})" : "");
+    Check(rs.SourceHitches != null && rs.SourceHitches.Hitches.Count == hr.Hitches.Count, "Quell-Analyse im Ergebnis");
+    Check(Math.Abs(rs.Verification!.Output!.Duration - dinfo.Duration) < 0.5 && rs.Verification.Output.Audio.Count == 1, "Dauer und Audio erhalten");
+
+    // timestamp gaps (VFR) are found as well
+    var vh = await HitchAnalyzer.AnalyzeAsync(sinfo, 60);
+    Check(vh.Hitches.Count > 10 && vh.RealFps is > 30 and < 42, "Ruckler in VFR-Datei (Zeitstempel-Lücken)", $"({vh.Summary})");
+}
+
 Console.WriteLine($"\nErgebnis: {passed} bestanden, {failed} fehlgeschlagen");
 return failed == 0 ? 0 : 1;
 

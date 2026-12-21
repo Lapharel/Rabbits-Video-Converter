@@ -85,6 +85,8 @@ public partial class MainWindow : Window, IFileReceiver
         QualitySlider.Value = c.Quality;
         QualityValue.Text = c.Quality.ToString();
         SuffixBox.Text = c.Suffix;
+        FrameGenCheck.IsChecked = c.FrameGeneration;
+        FooterText.Text = $"© 2026 Rabbit DoesStuff – Raphael Busse · v{AppPaths.Version}";
 
         EncoderBox.SelectedValue = st.Encoder;
         FallbackCheck.IsChecked = st.AllowCpuFallback;
@@ -116,6 +118,7 @@ public partial class MainWindow : Window, IFileReceiver
             if (AudioBox.SelectedValue is AudioChoice a) c.Audio = a;
             if (AudioRateBox.SelectedValue is int ar) c.AudioBitrateK = ar;
             c.Quality = (int)QualitySlider.Value;
+            c.FrameGeneration = FrameGenCheck.IsChecked == true;
             c.Suffix = string.IsNullOrWhiteSpace(SuffixBox.Text) ? "_RVC" : SanitizeSuffix(SuffixBox.Text);
             c.Encoder = EncoderBox.SelectedValue is EncoderPreference ep ? ep : EncoderPreference.Auto;
             Presets.Normalize(c);
@@ -357,6 +360,12 @@ public partial class MainWindow : Window, IFileReceiver
     }
 
     private void OnOpenLogs(object sender, RoutedEventArgs e) => App.OpenLogFolder();
+
+    private void OnDonate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        App.OpenUrl(e.Uri.AbsoluteUri);
+        e.Handled = true;
+    }
 
     private void OnToggleLog(object sender, RoutedEventArgs e) =>
         LogPanel.Visibility = LogPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;

@@ -7,6 +7,7 @@ public sealed class VerificationResult
     public bool Critical { get; set; }
     public List<string> Checks { get; } = new();
     public VideoInfo? Output { get; set; }
+    public HitchReport? OutputHitches { get; set; }
 
     internal void Ok(string text) => Checks.Add("✓ " + text);
     internal void Fail(string text, bool critical = false)
@@ -20,7 +21,7 @@ public sealed class VerificationResult
 /// <summary>Checks every converted file with FFprobe (framerate, resolution, duration, streams, CFR).</summary>
 public static class Verifier
 {
-    public static async Task<VerificationResult> VerifyAsync(VideoInfo source, OutputPlan plan, string file, CancellationToken ct)
+    public static async Task<VerificationResult> VerifyAsync(VideoInfo source, OutputPlan plan, string file, CancellationToken ct, HitchReport? sourceHitches = null)
     {
         var res = new VerificationResult();
         VideoInfo o;
@@ -80,6 +81,23 @@ public static class Verifier
             res.Ok(plan.AudioTracks == 0 ? L.T("Keine Audiospur (wie geplant)", "No audio track (as planned)") : L.T($"{o.Audio.Count} Audiospur(en) erhalten", $"{o.Audio.Count} audio track(s) kept"));
         else
             res.Fail(L.T($"{o.Audio.Count} Audiospur(en), erwartet {plan.AudioTracks}", $"{o.Audio.Count} audio track(s), expected {plan.AudioTracks}"));
+
+        if (plan.FrameGeneration)
+        {
+            try
+            {
+                var h = await HitchAnalyzer.AnalyzeAsync(o, plan.Fps, null, ct).ConfigureAwait(false);
+                res.OutputHitches = h;
+                string before = sourceHitches != null ? L.T($"vorher {sourceHitches.Hitches.Count} Ruckler / Laufruhe {sourceHitches.Smoothness:P0}", $"before {sourceHitches.Hitches.Count} hitches / smoothness {sourceHitches.Smoothness:P0}") : "";
+                // remaining "hitches" are scene cuts and fully static passages – they are not interpolated on purpose
+                res.Ok(L.T($"Laufruhe {h.Smoothness:P0}, {h.Hitches.Count} verbleibende Standbilder/Schnitte", $"smoothness {h.Smoothness:P0}, {h.Hitches.Count} remaining still frames/cuts") +
+                       (before.Length > 0 ? $" ({before})" : ""));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                res.Checks.Add("• " + L.T("Ruckler-Prüfung der Ausgabe nicht möglich: ", "Could not check output for hitches: ") + ex.Message);
+            }
+        }
 
         return res;
     }

@@ -4,8 +4,8 @@
   Produces:
     artifacts\publish\RVC.exe              (self-contained, no .NET required)
     artifacts\publish\ffmpeg\ffmpeg.exe    (+ ffprobe.exe, license)
-    artifacts\RVC-1.0.0-portable.zip
-    artifacts\RVC-1.0.0-Setup.exe          (if Inno Setup 6.3+ is installed)
+    artifacts\RVC-1.1.0-portable.zip
+    artifacts\RVC-1.1.0-Setup.exe          (if Inno Setup 6.3+ is installed)
 
   Requirements:    .NET 8 SDK (winget install Microsoft.DotNet.SDK.8)
                    Inno Setup 6.3+ (winget install JRSoftware.InnoSetup) – installer only
@@ -17,7 +17,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Version = "1.0.0"
+$Version = "1.1.0"
 $Root = $PSScriptRoot
 $Artifacts = Join-Path $Root "artifacts"
 $Publish = Join-Path $Artifacts "publish"
